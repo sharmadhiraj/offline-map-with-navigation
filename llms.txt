@@ -1,0 +1,45 @@
+# Offline Map With Navigation
+
+> Flutter app for Android, iOS and the web that downloads an area of the OpenStreetMap map from OpenFreeMap (vector tiles, no API key), then searches places and gives turn-by-turn car, bike and walking directions inside it with no connection.
+
+## When to use
+
+- Use it when you need a working example of offline vector maps in Flutter with flutter_map and vector_map_tiles, downloading tiles for a bounding box within OpenFreeMap's terms, reading OpenMapTiles vector tiles (transportation, place, poi layers) in Dart, building a routing graph from map tiles and running A* on it, or turn-by-turn instructions and off-route rerouting.
+- Not for: a pub.dev package (it is an app to copy from), whole-country downloads (an area is at most 3,000 tiles and 50 MB), turn restrictions, live traffic, address search or voice guidance.
+
+## Facts
+
+- Data: OpenStreetMap (ODbL) via OpenFreeMap tiles in the OpenMapTiles schema, zoom 0 to 14. Style: OSM Liberty (BSD-3-Clause, CC BY 4.0), Maki icons (CC0).
+- Download limits: 3,000 tiles and 50 MB per area, 4 parallel requests, unique User-Agent.
+- Routing: graph from the zoom 14 transportation layer, tile edges stitched, crossings joined except bridges and tunnels, one-way and access rules per mode, A* by travel time.
+- Navigation: snaps GPS fixes to the route, reroutes offline after 3 fixes more than 40 m off, arrival within 25 m, preview mode, screen kept on.
+- Platforms: Android, iOS, web (areas kept in memory on the web). Flutter 3.47 or newer. Version 2.0.0. Code license MIT.
+- Dependencies: flutter_map 8.4, vector_map_tiles 9.0.0-beta.13, vector_tile_renderer 6.1, vector_tile 2.0, geolocator 14.0, wakelock_plus, path_provider, http, material_ui, url_launcher.
+
+## Run
+
+git clone https://github.com/sharmadhiraj/offline-map-with-navigation.git && cd offline-map-with-navigation && flutter pub get && flutter run
+
+## Code
+
+- `AreaDownloader.estimate(bounds)`: tile count and estimated size, from a few sampled zoom 14 tiles.
+- `AreaDownloader.start(name:, bounds:, replacing:)`: returns an `AreaDownload` (ChangeNotifier) with progress, status and cancel.
+- `AreaRepository`: areas, areaAt(point), readTile(tile), places(), roadLines(), add, delete.
+- `TileFeatures.extractAll(tiles)`: zoom 14 tile bytes to road lines and places.
+- `RoadGraph.build(roadLines)`, `nearestNode(point, mode)`, `findPath(from, to, mode)`: the routing graph and A*.
+- `RoutePlanner.plan(from:, to:, mode:)`: a `RoutePlan` (points, distance, duration, maneuvers) or a `RoutePlanningException`.
+- `RouteFollower.update(position)`: a `NavigationProgress` (snapped point, distance left, next maneuver, off-route distance, arrival).
+- `MapScreen`, `SearchScreen`, `DownloadAreaScreen`, `AreasScreen`, `RoutePanel`, `NextTurnBanner`, `NavigationStrip`.
+
+## Example
+
+```dart
+final RoutePlan plan = await planner.plan(from: start, to: destination, mode: TravelMode.walk);
+print("${plan.distanceMeters} m, ${plan.maneuvers.map((step) => step.instruction).join(", ")}");
+```
+
+## Links
+
+- [README](https://github.com/sharmadhiraj/offline-map-with-navigation#readme): features, how it works, limits, credits
+- [Live demo](https://sharmadhiraj.github.io/offline-map-with-navigation/): the web build on GitHub Pages
+- [OpenFreeMap](https://openfreemap.org): the free tile source and its terms
