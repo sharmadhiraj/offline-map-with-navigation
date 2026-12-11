@@ -7,6 +7,8 @@ environment:
   sdk: ^3.13.0
 
 dependencies:
+  collection: ^1.19.1
+  fixnum: ^1.1.1
   flutter:
     sdk: flutter
   flutter_map: ^8.4.0
@@ -15,7 +17,7 @@ dependencies:
   latlong2: ^0.10.1
   material_ui: ^1.13.0
   path_provider: ^2.1.6
-  sqlite3: ^3.9.3
+  url_launcher: ^6.3.3
   vector_map_tiles: 9.0.0-beta.13
   vector_tile: ^2.0.1
   vector_tile_renderer: ^6.1.0
@@ -28,5 +30,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/map/
   config:
     enable-swift-package-manager: true
